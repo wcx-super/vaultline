@@ -1,0 +1,31 @@
+===== 1 GiB, 2000 files =====
+generating 2000 files, 1024 MiB (80% text, 20% incompressible media)...
+CPUs: 16
+
+| file workers | chunk workers | time | throughput | stored on disk |
+|---|---|---|---|---|
+| 1 | 1 | 14.68s | 70 MiB/s | 423 MiB (2.4x smaller) |
+| 4 | 4 | 8.16s | 125 MiB/s | 423 MiB (2.4x smaller) |
+| 8 | 8 | 8.52s | 120 MiB/s | 423 MiB (2.4x smaller) |
+| 16 | 16 | 9.07s | 113 MiB/s | 423 MiB (2.4x smaller) |
+
+incremental, nothing changed: 0.004s, 2000/2000 files reused, 0 new chunks
+incremental, 100 files edited: 0.074s, read 51.2 MiB, stored 2.62 MiB new (102 chunks)
+verify: 14683 chunks ok, healthy=true
+restore: 2000 files, 1024 MiB in 2.33s (439 MiB/s, every file hash-verified)
+
+===== many small files: 160 MiB in 20000 files (8 KiB each) =====
+generating 20000 files, 160 MiB (80% text, 20% incompressible media)...
+CPUs: 16
+
+| file workers | chunk workers | time | throughput | stored on disk |
+|---|---|---|---|---|
+| 1 | 1 | 19.18s | 8 MiB/s | 69 MiB (2.3x smaller) |
+| 4 | 4 | 12.34s | 13 MiB/s | 69 MiB (2.3x smaller) |
+| 8 | 8 | 15.20s | 11 MiB/s | 69 MiB (2.3x smaller) |
+| 16 | 16 | 13.62s | 12 MiB/s | 69 MiB (2.3x smaller) |
+
+incremental, nothing changed: 0.064s, 20000/20000 files reused, 0 new chunks
+incremental, 1000 files edited: 0.667s, read 8.0 MiB, stored 2.34 MiB new (1000 chunks)
+verify: 21000 chunks ok, healthy=true
+restore: 20000 files, 160 MiB in 17.44s (9 MiB/s, every file hash-verified)

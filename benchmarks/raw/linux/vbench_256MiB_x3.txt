@@ -1,0 +1,48 @@
+===== run 1 =====
+generating 400 files, 256 MiB (80% text, 20% incompressible media)...
+CPUs: 16
+
+| file workers | chunk workers | time | throughput | stored on disk |
+|---|---|---|---|---|
+| 1 | 1 | 1.00s | 255 MiB/s | 106 MiB (2.4x smaller) |
+| 2 | 2 | 0.49s | 523 MiB/s | 106 MiB (2.4x smaller) |
+| 4 | 4 | 0.27s | 933 MiB/s | 106 MiB (2.4x smaller) |
+| 8 | 8 | 0.19s | 1337 MiB/s | 106 MiB (2.4x smaller) |
+| 16 | 16 | 0.17s | 1508 MiB/s | 106 MiB (2.4x smaller) |
+
+incremental, nothing changed: 0.002s, 400/400 files reused, 0 new chunks
+incremental, 20 files edited: 0.008s, read 12.8 MiB, stored 0.48 MiB new (20 chunks)
+verify: 3612 chunks ok, healthy=true
+restore: 400 files, 256 MiB in 0.23s (1121 MiB/s, every file hash-verified)
+===== run 2 =====
+generating 400 files, 256 MiB (80% text, 20% incompressible media)...
+CPUs: 16
+
+| file workers | chunk workers | time | throughput | stored on disk |
+|---|---|---|---|---|
+| 1 | 1 | 0.97s | 263 MiB/s | 106 MiB (2.4x smaller) |
+| 2 | 2 | 0.48s | 534 MiB/s | 106 MiB (2.4x smaller) |
+| 4 | 4 | 0.27s | 954 MiB/s | 106 MiB (2.4x smaller) |
+| 8 | 8 | 0.19s | 1324 MiB/s | 106 MiB (2.4x smaller) |
+| 16 | 16 | 0.16s | 1582 MiB/s | 106 MiB (2.4x smaller) |
+
+incremental, nothing changed: 0.002s, 400/400 files reused, 0 new chunks
+incremental, 20 files edited: 0.008s, read 12.8 MiB, stored 0.48 MiB new (20 chunks)
+verify: 3612 chunks ok, healthy=true
+restore: 400 files, 256 MiB in 0.23s (1090 MiB/s, every file hash-verified)
+===== run 3 =====
+generating 400 files, 256 MiB (80% text, 20% incompressible media)...
+CPUs: 16
+
+| file workers | chunk workers | time | throughput | stored on disk |
+|---|---|---|---|---|
+| 1 | 1 | 0.97s | 263 MiB/s | 106 MiB (2.4x smaller) |
+| 2 | 2 | 0.48s | 534 MiB/s | 106 MiB (2.4x smaller) |
+| 4 | 4 | 0.27s | 936 MiB/s | 106 MiB (2.4x smaller) |
+| 8 | 8 | 0.19s | 1356 MiB/s | 106 MiB (2.4x smaller) |
+| 16 | 16 | 0.17s | 1473 MiB/s | 106 MiB (2.4x smaller) |
+
+incremental, nothing changed: 0.002s, 400/400 files reused, 0 new chunks
+incremental, 20 files edited: 0.008s, read 12.8 MiB, stored 0.48 MiB new (20 chunks)
+verify: 3612 chunks ok, healthy=true
+restore: 400 files, 256 MiB in 0.24s (1073 MiB/s, every file hash-verified)

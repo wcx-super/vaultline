@@ -1,0 +1,52 @@
+== 1. create 200 files and take the first backup
+snapshot 20261219T032317.162Z-2c31c1
+  files         200 (0 unchanged, reused from parent)
+  data          40.0 MiB total, 40.0 MiB read
+  new data      40.0 MiB in 637 new chunks -> 16.6 MiB on disk
+  dedup+compress 2.4x on data read
+  time          0.05s (840.1 MiB/s)
+
+== 2. normal day: edit one document, back up again (incremental)
+snapshot 20261219T032317.225Z-e7f7af
+  parent        20261219T032317.162Z-2c31c1
+  files         200 (199 unchanged, reused from parent)
+  data          40.0 MiB total, 204.8 KiB read
+  new data      87.8 KiB in 1 new chunks -> 23.4 KiB on disk
+  dedup+compress 8.8x on data read
+  time          0.00s (114.2 MiB/s)
+
+== 3. ransomware encrypts 70% of files, renames them, drops a note
+encrypted 140 files
+snapshot 20261219T032317.278Z-7fc6e0
+  parent        20261219T032317.225Z-e7f7af
+  files         201 (60 unchanged, reused from parent)
+  data          40.0 MiB total, 28.0 MiB read
+  new data      28.0 MiB in 455 new chunks -> 28.0 MiB on disk
+  dedup+compress 1.0x on data read
+  time          0.03s (950.8 MiB/s)
+
+  !! RANSOMWARE ALERT: ransom note detected (1 file(s)); 140 files look encrypted
+  !! run `vaultline scan -repo /tmp/tmp.2s0VYzpKMl/repo` to find the last clean snapshot
+
+== 4. find the last clean recovery point
+ID                           CREATED              FILES  SIZE      NEW ON DISK  SOURCE
+20261219T032317.162Z-2c31c1  2026-12-18 19:23:17  200    40.0 MiB  16.6 MiB     /tmp/tmp.2s0VYzpKMl/data
+20261219T032317.225Z-e7f7af  2026-12-18 19:23:17  200    40.0 MiB  23.4 KiB     /tmp/tmp.2s0VYzpKMl/data
+20261219T032317.278Z-7fc6e0  2026-12-18 19:23:17  201    40.0 MiB  28.0 MiB     /tmp/tmp.2s0VYzpKMl/data
+source /tmp/tmp.2s0VYzpKMl/data
+  [ok   ] 20261219T032317.162Z-2c31c1  clean: 0 modified, 200 added, 0 deleted
+  [ok   ] 20261219T032317.225Z-e7f7af  clean: 1 modified, 0 added, 0 deleted
+  [ALERT] 20261219T032317.278Z-7fc6e0  ransom note detected (1 file(s)); 140 files look encrypted
+           README_DECRYPT.txt (ransom note file name)
+           dept00/doc0008.txt.locked (replaces deleted dept00/doc0008.txt, entropy 4.19 -> 8.00)
+           dept00/doc0016.txt.locked (replaces deleted dept00/doc0016.txt, entropy 4.19 -> 8.00)
+           dept00/doc0024.txt.locked (replaces deleted dept00/doc0024.txt, entropy 4.18 -> 8.00)
+           dept00/doc0032.txt.locked (replaces deleted dept00/doc0032.txt, entropy 4.19 -> 8.00)
+           ... and 136 more
+  => last clean recovery point: 20261219T032317.225Z-e7f7af
+     vaultline restore -repo /tmp/tmp.2s0VYzpKMl/repo -snap 20261219T032317.225Z-e7f7af -dst <DIR>
+
+== 5. scrub the repository, then restore the clean snapshot
+checked 1093 chunks across 3 snapshots: 1093 ok, 0 missing, 0 corrupt
+restored 200 files (40.0 MiB) in 0.05s, all hashes verified
+recovered data includes the edit from step 2 ✔

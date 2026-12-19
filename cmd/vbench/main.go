@@ -10,6 +10,8 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
+	"strings"
 
 	"vaultline/internal/dataset"
 	"vaultline/internal/engine"
@@ -18,7 +20,17 @@ import (
 func main() {
 	mb := flag.Int64("mb", 256, "dataset size in MiB")
 	files := flag.Int("files", 400, "number of files")
+	workerList := flag.String("workers", "1,2,4,8", "comma-separated worker counts to compare")
 	flag.Parse()
+	var counts []int
+	for _, f := range strings.Split(*workerList, ",") {
+		n, err := strconv.Atoi(strings.TrimSpace(f))
+		if err != nil || n < 1 {
+			log.Fatalf("bad -workers value %q", f)
+		}
+		counts = append(counts, n)
+	}
+	last := counts[len(counts)-1]
 
 	root, err := os.MkdirTemp("", "vbench-")
 	if err != nil {
@@ -35,7 +47,7 @@ func main() {
 
 	fmt.Println("| file workers | chunk workers | time | throughput | stored on disk |")
 	fmt.Println("|---|---|---|---|---|")
-	for _, w := range []int{1, 2, 4, 8} {
+	for _, w := range counts {
 		repo, err := engine.Open(filepath.Join(root, fmt.Sprintf("repo-%d", w)), false)
 		if err != nil {
 			log.Fatal(err)
@@ -48,12 +60,12 @@ func main() {
 		fmt.Printf("| %d | %d | %.2fs | %.0f MiB/s | %.0f MiB (%.1fx smaller) |\n", w, w, s.Seconds,
 			float64(s.BytesScanned)/(1<<20)/s.Seconds, float64(s.NewDiskBytes)/(1<<20),
 			float64(s.BytesTotal)/float64(s.NewDiskBytes))
-		if w != 8 {
+		if w != last {
 			os.RemoveAll(repo.Root)
 		}
 	}
 
-	repo, _ := engine.Open(filepath.Join(root, "repo-8"), false)
+	repo, _ := engine.Open(filepath.Join(root, fmt.Sprintf("repo-%d", last)), false)
 	m, err := repo.Backup(ctx, src, engine.BackupOptions{})
 	if err != nil {
 		log.Fatal(err)

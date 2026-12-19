@@ -1,0 +1,205 @@
+	vaultline/cmd/vaultline		coverage: 0.0% of statements
+	vaultline/cmd/vbench		coverage: 0.0% of statements
+=== RUN   TestReassemblesAndRespectsBounds
+    chunker_test.go:60: 299 chunks, average 10520 bytes
+--- PASS: TestReassemblesAndRespectsBounds (0.01s)
+=== RUN   TestDeterministic
+--- PASS: TestDeterministic (0.00s)
+=== RUN   TestInsertionOnlyChangesNearbyChunks
+    chunker_test.go:94: 405/406 chunks unchanged after insertion (99.8%)
+--- PASS: TestInsertionOnlyChangesNearbyChunks (0.02s)
+=== RUN   TestEmptyAndTiny
+--- PASS: TestEmptyAndTiny (0.00s)
+PASS
+coverage: 91.1% of statements
+ok  	vaultline/internal/chunker	0.463s	coverage: 91.1% of statements
+	vaultline/internal/dataset		coverage: 0.0% of statements
+=== RUN   TestFirstBackupIsClean
+--- PASS: TestFirstBackupIsClean (0.00s)
+=== RUN   TestFirstBackupOfAlreadyEncryptedDataIsNotFlaggedByEntropy
+--- PASS: TestFirstBackupOfAlreadyEncryptedDataIsNotFlaggedByEntropy (0.00s)
+=== RUN   TestEditedDocumentsAreClean
+--- PASS: TestEditedDocumentsAreClean (0.00s)
+=== RUN   TestReplacedPhotosAreNotFalsePositives
+--- PASS: TestReplacedPhotosAreNotFalsePositives (0.00s)
+=== RUN   TestManyNewHighEntropyFilesWithNormalNamesAreClean
+--- PASS: TestManyNewHighEntropyFilesWithNormalNamesAreClean (0.00s)
+=== RUN   TestDeletingFilesIsClean
+--- PASS: TestDeletingFilesIsClean (0.00s)
+=== RUN   TestInPlaceEncryptionAlerts
+--- PASS: TestInPlaceEncryptionAlerts (0.00s)
+=== RUN   TestRansomNoteAloneAlerts
+--- PASS: TestRansomNoteAloneAlerts (0.00s)
+=== RUN   TestRansomNoteNameIsCaseInsensitiveAndInSubdirs
+--- PASS: TestRansomNoteNameIsCaseInsensitiveAndInSubdirs (0.00s)
+=== RUN   TestRansomNoteInFirstBackupAlerts
+--- PASS: TestRansomNoteInFirstBackupAlerts (0.00s)
+=== RUN   TestEncryptAndRenameToRansomExtensionAlerts
+--- PASS: TestEncryptAndRenameToRansomExtensionAlerts (0.00s)
+=== RUN   TestLowEntropyFileWithRansomExtensionIsNotSuspicious
+--- PASS: TestLowEntropyFileWithRansomExtensionIsNotSuspicious (0.00s)
+=== RUN   TestThresholds
+=== RUN   TestThresholds/3_files,_100%_of_changes
+=== RUN   TestThresholds/2_files_is_below_MinSuspicious
+=== RUN   TestThresholds/exactly_50%_of_changes
+=== RUN   TestThresholds/just_under_50%_of_changes
+=== RUN   TestThresholds/new_entropy_exactly_7.5_counts
+=== RUN   TestThresholds/new_entropy_7.49_does_not_count
+=== RUN   TestThresholds/baseline_exactly_7.0_counts
+=== RUN   TestThresholds/baseline_7.01_was_already_high
+--- PASS: TestThresholds (0.00s)
+    --- PASS: TestThresholds/3_files,_100%_of_changes (0.00s)
+    --- PASS: TestThresholds/2_files_is_below_MinSuspicious (0.00s)
+    --- PASS: TestThresholds/exactly_50%_of_changes (0.00s)
+    --- PASS: TestThresholds/just_under_50%_of_changes (0.00s)
+    --- PASS: TestThresholds/new_entropy_exactly_7.5_counts (0.00s)
+    --- PASS: TestThresholds/new_entropy_7.49_does_not_count (0.00s)
+    --- PASS: TestThresholds/baseline_exactly_7.0_counts (0.00s)
+    --- PASS: TestThresholds/baseline_7.01_was_already_high (0.00s)
+=== RUN   TestScan
+=== RUN   TestScan/empty
+=== RUN   TestScan/nothing_flagged_returns_newest
+=== RUN   TestScan/first_snapshot_already_infected
+=== RUN   TestScan/clean_snapshots_after_an_attack_do_not_move_the_recovery_point
+--- PASS: TestScan (0.00s)
+    --- PASS: TestScan/empty (0.00s)
+    --- PASS: TestScan/nothing_flagged_returns_newest (0.00s)
+    --- PASS: TestScan/first_snapshot_already_infected (0.00s)
+    --- PASS: TestScan/clean_snapshots_after_an_attack_do_not_move_the_recovery_point (0.00s)
+=== RUN   TestSlowAttackIsCaughtCumulatively
+    detect_test.go:283: s0 alert=false clean: 0 modified, 20 added, 0 deleted
+    detect_test.go:283: s1 alert=true 2 file(s) look newly encrypted: early stage of the attack flagged at s3
+    detect_test.go:283: s2 alert=true 2 file(s) look newly encrypted: early stage of the attack flagged at s3
+    detect_test.go:283: s3 alert=true slow attack: 6 files newly encrypted across the last 4 backups
+    detect_test.go:283: s4 alert=true slow attack: 8 files newly encrypted across the last 5 backups
+    detect_test.go:283: s5 alert=true slow attack: 10 files newly encrypted across the last 6 backups
+--- PASS: TestSlowAttackIsCaughtCumulatively (0.00s)
+=== RUN   TestOneFilePerBackupIsCaughtWithinTheWindow
+--- PASS: TestOneFilePerBackupIsCaughtWithinTheWindow (0.00s)
+=== RUN   TestSporadicSingleFilesOutsideTheWindowAreNotFlagged
+--- PASS: TestSporadicSingleFilesOutsideTheWindowAreNotFlagged (0.00s)
+=== RUN   TestBigAttackPullsRecoveryPointBeforeItsPrecursor
+--- PASS: TestBigAttackPullsRecoveryPointBeforeItsPrecursor (0.00s)
+=== RUN   TestWindowZeroDisablesCumulative
+--- PASS: TestWindowZeroDisablesCumulative (0.00s)
+=== RUN   TestKnownGapDilutionByNormalEdits
+    detect_test.go:354: MISSED: 5 suspicious files hidden among 15 changes
+--- PASS: TestKnownGapDilutionByNormalEdits (0.00s)
+=== RUN   TestLayer1NamePrefixPairing
+--- PASS: TestLayer1NamePrefixPairing (0.00s)
+=== RUN   TestLayer1NamePrefixWithIDMarker
+--- PASS: TestLayer1NamePrefixWithIDMarker (0.00s)
+=== RUN   TestLayer2SizePairingWithRandomNames
+--- PASS: TestLayer2SizePairingWithRandomNames (0.00s)
+=== RUN   TestLayer2SizeSlackBoundary
+--- PASS: TestLayer2SizeSlackBoundary (0.00s)
+=== RUN   TestLayer3VolumeWithRandomNamesAndSizes
+--- PASS: TestLayer3VolumeWithRandomNamesAndSizes (0.00s)
+=== RUN   TestLayer3NeedsEnoughOnBothSides
+--- PASS: TestLayer3NeedsEnoughOnBothSides (0.00s)
+=== RUN   TestCleanupPlusDownloadsIsNotFlagged
+--- PASS: TestCleanupPlusDownloadsIsNotFlagged (0.00s)
+=== RUN   TestRenamedPhotoIsNotFlagged
+--- PASS: TestRenamedPhotoIsNotFlagged (0.00s)
+=== RUN   TestEachDeletedFilePairsOnlyOnce
+--- PASS: TestEachDeletedFilePairsOnlyOnce (0.00s)
+=== RUN   TestRansomNoteRecognition
+=== RUN   TestRansomNoteRecognition/README_DECRYPT.txt
+=== RUN   TestRansomNoteRecognition/dept/Restore-My-Files.txt
+=== RUN   TestRansomNoteRecognition/HOW_TO_DECRYPT_FILES.hta
+=== RUN   TestRansomNoteRecognition/RyukReadMe.html
+=== RUN   TestRansomNoteRecognition/@Please_Read_Me@.txt
+=== RUN   TestRansomNoteRecognition/decrypt_info.url
+=== RUN   TestRansomNoteRecognition/README_DECRYPT.txt#01
+=== RUN   TestRansomNoteRecognition/papers/ransomware_survey_2026.pdf
+=== RUN   TestRansomNoteRecognition/ransom_case_notes.txt
+=== RUN   TestRansomNoteRecognition/docs/restore_files_guide.docx
+=== RUN   TestRansomNoteRecognition/README_DECRYPT.pdf
+=== RUN   TestRansomNoteRecognition/README_DECRYPT.txt#02
+=== RUN   TestRansomNoteRecognition/how_to_recover_deleted_photos.txt
+--- PASS: TestRansomNoteRecognition (0.00s)
+    --- PASS: TestRansomNoteRecognition/README_DECRYPT.txt (0.00s)
+    --- PASS: TestRansomNoteRecognition/dept/Restore-My-Files.txt (0.00s)
+    --- PASS: TestRansomNoteRecognition/HOW_TO_DECRYPT_FILES.hta (0.00s)
+    --- PASS: TestRansomNoteRecognition/RyukReadMe.html (0.00s)
+    --- PASS: TestRansomNoteRecognition/@Please_Read_Me@.txt (0.00s)
+    --- PASS: TestRansomNoteRecognition/decrypt_info.url (0.00s)
+    --- PASS: TestRansomNoteRecognition/README_DECRYPT.txt#01 (0.00s)
+    --- PASS: TestRansomNoteRecognition/papers/ransomware_survey_2026.pdf (0.00s)
+    --- PASS: TestRansomNoteRecognition/ransom_case_notes.txt (0.00s)
+    --- PASS: TestRansomNoteRecognition/docs/restore_files_guide.docx (0.00s)
+    --- PASS: TestRansomNoteRecognition/README_DECRYPT.pdf (0.00s)
+    --- PASS: TestRansomNoteRecognition/README_DECRYPT.txt#02 (0.00s)
+    --- PASS: TestRansomNoteRecognition/how_to_recover_deleted_photos.txt (0.00s)
+PASS
+coverage: 99.2% of statements
+ok  	vaultline/internal/detect	0.414s	coverage: 99.2% of statements
+=== RUN   TestBackupRestoreRoundTrip
+--- PASS: TestBackupRestoreRoundTrip (0.75s)
+=== RUN   TestReadOnlyFileStaysReadOnly
+--- PASS: TestReadOnlyFileStaysReadOnly (0.02s)
+=== RUN   TestIncrementalForever
+    engine_test.go:179: after edit: read 209728 bytes, wrote 1 new chunks (9555 bytes)
+--- PASS: TestIncrementalForever (0.51s)
+=== RUN   TestVerifyFindsCorruptionAndRestoreRefusesIt
+--- PASS: TestVerifyFindsCorruptionAndRestoreRefusesIt (0.22s)
+=== RUN   TestForgetAndGC
+--- PASS: TestForgetAndGC (0.44s)
+=== RUN   TestCancellationLeavesNoSnapshot
+--- PASS: TestCancellationLeavesNoSnapshot (0.06s)
+=== RUN   TestWriterLockIsExclusive
+--- PASS: TestWriterLockIsExclusive (0.00s)
+=== RUN   TestRestoreRejectsPathTraversal
+--- PASS: TestRestoreRejectsPathTraversal (0.01s)
+=== RUN   TestRansomwareDetectionFindsLastCleanSnapshot
+    engine_test.go:317: 20261219T031626.571Z-b44619 alert=false clean: 0 modified, 40 added, 0 deleted
+    engine_test.go:317: 20261219T031626.757Z-4b38fe alert=false clean: 2 modified, 0 added, 0 deleted
+    engine_test.go:317: 20261219T031626.795Z-e0b945 alert=true ransom note detected (1 file(s)); 24 files look encrypted
+--- PASS: TestRansomwareDetectionFindsLastCleanSnapshot (0.59s)
+=== RUN   TestStealthyEncryptionWithoutNoteOrRename
+--- PASS: TestStealthyEncryptionWithoutNoteOrRename (0.34s)
+=== RUN   TestKnownGapPartialEncryption
+=== RUN   TestKnownGapPartialEncryption/10%
+    engine_test.go:413: 16 text files 10% encrypted: max entropy 4.97, alert=false (clean: 16 modified, 0 added, 0 deleted)
+=== RUN   TestKnownGapPartialEncryption/50%
+    engine_test.go:413: 16 text files 50% encrypted: max entropy 6.88, alert=false (clean: 16 modified, 0 added, 0 deleted)
+=== RUN   TestKnownGapPartialEncryption/90%
+    engine_test.go:413: 16 text files 90% encrypted: max entropy 7.92, alert=true (16 of 16 changed files look newly encrypted (100%))
+--- PASS: TestKnownGapPartialEncryption (0.86s)
+    --- PASS: TestKnownGapPartialEncryption/10% (0.24s)
+    --- PASS: TestKnownGapPartialEncryption/50% (0.30s)
+    --- PASS: TestKnownGapPartialEncryption/90% (0.31s)
+=== RUN   TestEncryptToRandomNameIsDetected
+=== RUN   TestEncryptToRandomNameIsDetected/same_size_(layer_2)
+    engine_test.go:484: 24 docs replaced: alert=true 24 of 24 changed files look newly encrypted (100%)
+=== RUN   TestEncryptToRandomNameIsDetected/small_footer_(layer_2)
+    engine_test.go:484: 24 docs replaced: alert=true 24 of 24 changed files look newly encrypted (100%)
+=== RUN   TestEncryptToRandomNameIsDetected/random_padding_(layer_3)
+    engine_test.go:484: 24 docs replaced: alert=true 24 low-entropy files deleted while 24 high-entropy files with new extensions appeared
+--- PASS: TestEncryptToRandomNameIsDetected (1.47s)
+    --- PASS: TestEncryptToRandomNameIsDetected/same_size_(layer_2) (0.48s)
+    --- PASS: TestEncryptToRandomNameIsDetected/small_footer_(layer_2) (0.48s)
+    --- PASS: TestEncryptToRandomNameIsDetected/random_padding_(layer_3) (0.51s)
+PASS
+coverage: 82.8% of statements
+ok  	vaultline/internal/engine	5.693s	coverage: 82.8% of statements
+	vaultline/internal/snapshot		coverage: 0.0% of statements
+=== RUN   TestConcurrentPutOfSameChunkWritesOnce
+--- PASS: TestConcurrentPutOfSameChunkWritesOnce (0.01s)
+=== RUN   TestDetectsCorruptionAndReloadsIndex
+--- PASS: TestDetectsCorruptionAndReloadsIndex (0.02s)
+=== RUN   TestIncompressibleStoredRaw
+--- PASS: TestIncompressibleStoredRaw (0.01s)
+PASS
+coverage: 73.9% of statements
+ok  	vaultline/internal/store	0.315s	coverage: 73.9% of statements
+=== RUN   TestWeightedBoundsInFlight
+--- PASS: TestWeightedBoundsInFlight (0.02s)
+=== RUN   TestWeightedAcquireUnblocksOnCancel
+--- PASS: TestWeightedAcquireUnblocksOnCancel (0.02s)
+=== RUN   TestGroupFirstErrorCancels
+--- PASS: TestGroupFirstErrorCancels (0.00s)
+PASS
+coverage: 90.0% of statements
+ok  	vaultline/internal/syncx	0.321s	coverage: 90.0% of statements
+	vaultline/scripts/attack		coverage: 0.0% of statements

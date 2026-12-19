@@ -1,0 +1,29 @@
+vdetect: 200 files, 20 MiB per scenario (80% text, 20% photos), seed 2
+
+| # | scenario | expected | result | recovery point | detail |
+|---|---|---|---|---|---|
+| 1 | Encrypt 70% in place + .locked rename + ransom note | alert | ✅ ALERT | correct | ransom note detected (1 file(s)); 140 files look encrypted |
+| 2 | Encrypt 30% in place, no rename, no note | alert | ✅ ALERT | correct | 48 of 48 changed files look newly encrypted (100%) |
+| 3 | Encrypt + rename to .locked, no note | alert | ✅ ALERT | correct | 40 of 40 changed files look newly encrypted (100%) |
+| 4 | Encrypt to random name, same size, delete original | alert | ✅ ALERT | correct | 40 of 40 changed files look newly encrypted (100%) |
+| 5 | Encrypt to random name + 512 B footer | alert | ✅ ALERT | correct | 40 of 40 changed files look newly encrypted (100%) |
+| 6 | Encrypt to random name + random padding (8-64 KiB) | alert | ✅ ALERT | correct | 40 low-entropy files deleted while 40 high-entropy files with new extensions appeared |
+| 7 | Slow attack: 2 files per backup x 5 backups | alert | ✅ ALERT | correct | slow attack: 6 files newly encrypted across the last 5 backups |
+| 8 | Slow attack: 1 file per backup x 6 backups | alert | ✅ ALERT | correct | slow attack: 5 files newly encrypted across the last 7 backups |
+| 9 | Ransom note only (encryption not started yet) | alert | ✅ ALERT | correct | ransom note detected (1 file(s)); 0 files look encrypted |
+| 10 | Intermittent encryption: first 90% of each file | alert | ✅ ALERT | correct | 40 of 40 changed files look newly encrypted (100%) |
+| 11 | Intermittent encryption: first 50% of each file | alert | ❌ missed | - | clean: 40 modified, 0 added, 0 deleted |
+| 12 | Intermittent encryption: first 10% of each file | alert | ❌ missed | - | clean: 40 modified, 0 added, 0 deleted |
+| 13 | Encrypt 5 docs hidden among 10 normal edits | alert | ✅ ALERT | correct | slow attack: 5 files newly encrypted across the last 3 backups |
+| 14 | Edit 20 documents | clean | ✅ clean | - | clean: 20 modified, 0 added, 0 deleted |
+| 15 | Insert a paragraph mid-file in 50 documents | clean | ✅ clean | - | clean: 50 modified, 0 added, 0 deleted |
+| 16 | Re-edit (replace) all photos | clean | ✅ clean | - | clean: 40 modified, 0 added, 0 deleted |
+| 17 | Import 100 new photos | clean | ✅ clean | - | clean: 0 modified, 100 added, 0 deleted |
+| 18 | Delete 50 documents | clean | ✅ clean | - | clean: 0 modified, 0 added, 50 deleted |
+| 19 | Move 30 documents to another folder | clean | ✅ clean | - | clean: 0 modified, 30 added, 30 deleted |
+| 20 | Add papers named ransomware_survey.pdf etc. | clean | ✅ clean | - | clean: 0 modified, 2 added, 0 deleted |
+| 21 | Delete 20 docs and download 20 .zip files | clean | ❌ false alarm | - | 20 low-entropy files deleted while 20 high-entropy files with new extensions appeared |
+| 22 | Gzip 20 docs (doc.txt -> doc.txt.gz) | clean | ❌ false alarm | - | 20 of 20 changed files look newly encrypted (100%) |
+
+attacks detected: 11/13, recovery point correct: 11/11
+normal scenarios without false alarm: 7/9

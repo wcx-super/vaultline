@@ -1,0 +1,214 @@
+# flat top
+File: eng.test
+Build ID: 088ea85798871c096b062af97b08bf7109b6bbcb
+Type: cpu
+Time: 2026-12-18 19:24:18 PST
+Duration: 3.70s, Total samples = 21.93s (592.64%)
+Showing nodes accounting for 18.87s, 86.05% of 21.93s total
+Dropped 366 nodes (cum <= 0.11s)
+Showing top 20 nodes out of 174
+      flat  flat%   sum%        cum   cum%
+     4.12s 18.79% 18.79%      4.12s 18.79%  internal/runtime/syscall/linux.Syscall6
+     3.59s 16.37% 35.16%      6.15s 28.04%  compress/flate.(*fastEncL1).encode
+     2.03s  9.26% 44.41%      2.34s 10.67%  compress/flate.(*huffmanBitWriter).writeTokens
+     1.66s  7.57% 51.98%      1.66s  7.57%  crypto/internal/fips140/sha256.blockSHANI
+     1.19s  5.43% 57.41%      1.19s  5.43%  runtime.memmove
+     1.13s  5.15% 62.56%      1.22s  5.56%  vaultline/internal/chunker.(*Chunker).cut
+     0.88s  4.01% 66.58%      0.88s  4.01%  runtime.memclrNoHeapPointers
+     0.77s  3.51% 70.09%      0.77s  3.51%  runtime.asyncPreempt
+     0.71s  3.24% 73.32%      5.22s 23.80%  vaultline/internal/engine.(*Repo).backupFile
+     0.45s  2.05% 75.38%      0.47s  2.14%  compress/flate.loadLE32[go.shape.int32] (inline)
+     0.38s  1.73% 77.11%      0.53s  2.42%  compress/flate.matchLen
+     0.31s  1.41% 78.52%      0.34s  1.55%  compress/flate.offsetCode (inline)
+     0.30s  1.37% 79.89%      0.30s  1.37%  runtime.futex
+     0.27s  1.23% 81.12%      0.30s  1.37%  compress/flate.loadLE64[go.shape.int32] (inline)
+     0.21s  0.96% 82.08%      0.22s  1.00%  math/rand/v2.(*PCG).Uint64
+     0.19s  0.87% 82.95%      0.21s  0.96%  compress/flate.(*huffmanEncoder).bitCounts
+     0.19s  0.87% 83.81%      0.37s  1.69%  math/rand/v2.(*Rand).uint64n
+     0.18s  0.82% 84.63%      0.18s  0.82%  compress/flate.hashLen (inline)
+     0.17s  0.78% 85.41%      0.75s  3.42%  compress/flate.(*fastGen).matchLenLong (inline)
+     0.14s  0.64% 86.05%      0.94s  4.29%  vaultline/internal/dataset.Text
+
+# cumulative, selected
+File: eng.test
+Build ID: 088ea85798871c096b062af97b08bf7109b6bbcb
+Type: cpu
+Time: 2026-12-18 19:24:18 PST
+Duration: 3.70s, Total samples = 21.93s (592.64%)
+Showing nodes accounting for 19.88s, 90.65% of 21.93s total
+Dropped 366 nodes (cum <= 0.11s)
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     13.79s 62.88%  vaultline/internal/engine.(*Repo).Backup.func3
+     0.01s 0.046% 0.046%     13.78s 62.84%  vaultline/internal/store.(*Store).Put
+     0.01s 0.046% 0.091%     13.67s 62.33%  vaultline/internal/store.(*Store).write
+         0     0% 0.091%     10.22s 46.60%  vaultline/internal/store.(*Store).encode
+     0.02s 0.091%  0.18%      9.17s 41.81%  compress/flate.(*compressor).deflateFast
+     3.59s 16.37% 16.55%      6.15s 28.04%  compress/flate.(*fastEncL1).encode
+         0     0% 16.55%      6.06s 27.63%  compress/flate.(*Writer).Write (inline)
+         0     0% 16.55%      6.06s 27.63%  compress/flate.(*compressor).write
+         0     0% 16.55%      5.23s 23.85%  vaultline/internal/engine.(*Repo).Backup.func4
+     0.71s  3.24% 19.79%      5.22s 23.80%  vaultline/internal/engine.(*Repo).backupFile
+     0.02s 0.091% 19.88%      4.13s 18.83%  syscall.RawSyscall6
+     4.12s 18.79% 38.67%      4.12s 18.79%  internal/runtime/syscall/linux.Syscall6
+         0     0% 38.67%      3.33s 15.18%  compress/flate.(*Writer).Close (inline)
+         0     0% 38.67%      3.33s 15.18%  compress/flate.(*compressor).close
+     0.01s 0.046% 38.71%      2.99s 13.63%  syscall.Syscall
+     0.01s 0.046% 38.76%      2.88s 13.13%  compress/flate.(*huffmanBitWriter).writeBlockDynamic
+     2.03s  9.26% 48.02%      2.34s 10.67%  compress/flate.(*huffmanBitWriter).writeTokens
+         0     0% 48.02%      2.26s 10.31%  os.ignoringEINTR (inline)
+         0     0% 48.02%      1.88s  8.57%  internal/poll.ignoringEINTRIO (inline)
+         0     0% 48.02%      1.70s  7.75%  testing.(*B).runN
+         0     0% 48.02%      1.70s  7.75%  vaultline/internal/chunker.(*Chunker).Next
+         0     0% 48.02%      1.66s  7.57%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 48.02%      1.66s  7.57%  crypto/internal/fips140/sha256.block
+     1.66s  7.57% 55.59%      1.66s  7.57%  crypto/internal/fips140/sha256.blockSHANI
+         0     0% 55.59%      1.45s  6.61%  internal/poll.(*FD).Write
+         0     0% 55.59%      1.45s  6.61%  os.(*File).Write
+         0     0% 55.59%      1.45s  6.61%  os.(*File).write (inline)
+         0     0% 55.59%      1.45s  6.61%  syscall.Write (inline)
+         0     0% 55.59%      1.45s  6.61%  syscall.write
+         0     0% 55.59%      1.29s  5.88%  vaultline/internal/engine.BenchmarkProfBackup
+         0     0% 55.59%      1.28s  5.84%  vaultline/internal/dataset.Tree
+     0.01s 0.046% 55.63%      1.24s  5.65%  runtime.systemstack
+         0     0% 55.63%      1.22s  5.56%  syscall.Syscall6
+     1.13s  5.15% 60.78%      1.22s  5.56%  vaultline/internal/chunker.(*Chunker).cut
+     1.19s  5.43% 66.21%      1.19s  5.43%  runtime.memmove
+     0.01s 0.046% 66.26%      1.17s  5.34%  runtime.mallocgc
+         0     0% 66.26%      1.01s  4.61%  testing.(*B).launch
+     0.14s  0.64% 66.89%      0.94s  4.29%  vaultline/internal/dataset.Text
+     0.88s  4.01% 70.91%      0.88s  4.01%  runtime.memclrNoHeapPointers
+         0     0% 70.91%      0.87s  3.97%  runtime.mallocgcLarge
+         0     0% 70.91%      0.84s  3.83%  os.MkdirAll
+     0.01s 0.046% 70.95%      0.84s  3.83%  vaultline/internal/store.ID
+         0     0% 70.95%      0.79s  3.60%  crypto/sha256.Sum256
+     0.77s  3.51% 74.46%      0.77s  3.51%  runtime.asyncPreempt
+     0.17s  0.78% 75.24%      0.75s  3.42%  compress/flate.(*fastGen).matchLenLong (inline)
+         0     0% 75.24%      0.72s  3.28%  os.OpenFile
+         0     0% 75.24%      0.72s  3.28%  os.openFileNolog
+         0     0% 75.24%      0.71s  3.24%  os.CreateTemp
+         0     0% 75.24%      0.70s  3.19%  runtime.gcBgMarkWorker
+         0     0% 75.24%      0.69s  3.15%  testing.(*B).run1.func1
+         0     0% 75.24%      0.60s  2.74%  runtime.gcBgMarkWorker.func2
+     0.01s 0.046% 75.28%      0.60s  2.74%  runtime.gcDrain
+         0     0% 75.28%      0.60s  2.74%  runtime.gcDrainMarkWorkerDedicated (inline)
+         0     0% 75.28%      0.59s  2.69%  os.open
+         0     0% 75.28%      0.59s  2.69%  os.openFileNolog.func1 (inline)
+         0     0% 75.28%      0.59s  2.69%  syscall.Open (inline)
+         0     0% 75.28%      0.59s  2.69%  syscall.openat
+     0.01s 0.046% 75.33%      0.58s  2.64%  runtime.makeslice
+         0     0% 75.33%      0.56s  2.55%  runtime.memclrNoHeapPointersChunked
+         0     0% 75.33%      0.54s  2.46%  os.Mkdir (inline)
+         0     0% 75.33%      0.54s  2.46%  os.Mkdir.func1 (inline)
+         0     0% 75.33%      0.54s  2.46%  syscall.Mkdir (inline)
+         0     0% 75.33%      0.54s  2.46%  syscall.Mkdirat
+     0.38s  1.73% 77.06%      0.53s  2.42%  compress/flate.matchLen
+         0     0% 77.06%      0.48s  2.19%  vaultline/internal/chunker.(*Chunker).fill
+     0.45s  2.05% 79.12%      0.47s  2.14%  compress/flate.loadLE32[go.shape.int32] (inline)
+         0     0% 79.12%      0.46s  2.10%  bytes.(*Buffer).grow
+     0.01s 0.046% 79.16%      0.46s  2.10%  bytes.growSlice
+     0.06s  0.27% 79.43%      0.46s  2.10%  compress/flate.(*huffmanEncoder).generate
+         0     0% 79.43%      0.41s  1.87%  compress/flate.(*huffmanBitWriter).generate
+         0     0% 79.43%      0.41s  1.87%  internal/poll.(*FD).Read
+         0     0% 79.43%      0.41s  1.87%  os.(*File).Read
+         0     0% 79.43%      0.41s  1.87%  os.(*File).read (inline)
+         0     0% 79.43%      0.41s  1.87%  os.RemoveAll (inline)
+         0     0% 79.43%      0.41s  1.87%  os.removeAll
+         0     0% 79.43%      0.41s  1.87%  os.removeAllFrom
+     0.01s 0.046% 79.48%      0.41s  1.87%  syscall.Read (inline)
+         0     0% 79.48%      0.41s  1.87%  syscall.fstatat
+         0     0% 79.48%      0.41s  1.87%  testing.(*B).runN.func1
+         0     0% 79.48%      0.41s  1.87%  testing.(*common).Cleanup.func1
+         0     0% 79.48%      0.41s  1.87%  testing.(*common).makeTempDir.func1
+         0     0% 79.48%      0.41s  1.87%  testing.(*common).runCleanup
+         0     0% 79.48%      0.41s  1.87%  testing.removeAll
+         0     0% 79.48%      0.40s  1.82%  os.Rename (inline)
+         0     0% 79.48%      0.40s  1.82%  os.rename
+         0     0% 79.48%      0.40s  1.82%  syscall.read
+     0.01s 0.046% 79.53%      0.38s  1.73%  math/rand/v2.(*Rand).IntN (inline)
+     0.19s  0.87% 80.39%      0.37s  1.69%  math/rand/v2.(*Rand).uint64n
+         0     0% 80.39%      0.36s  1.64%  internal/syscall/unix.Unlinkat
+         0     0% 80.39%      0.35s  1.60%  bytes.(*Buffer).Grow (inline)
+         0     0% 80.39%      0.35s  1.60%  runtime.markroot
+     0.12s  0.55% 80.94%      0.35s  1.60%  strings.(*Builder).WriteString (inline)
+     0.31s  1.41% 82.35%      0.34s  1.55%  compress/flate.offsetCode (inline)
+     0.01s 0.046% 82.40%      0.33s  1.50%  runtime.schedule
+     0.27s  1.23% 83.63%      0.30s  1.37%  compress/flate.loadLE64[go.shape.int32] (inline)
+         0     0% 83.63%      0.30s  1.37%  os.Stat
+         0     0% 83.63%      0.30s  1.37%  os.statNolog
+     0.30s  1.37% 85.00%      0.30s  1.37%  runtime.futex
+         0     0% 85.00%      0.30s  1.37%  vaultline/internal/chunker.New
+         0     0% 85.00%      0.29s  1.32%  runtime.findRunnable
+         0     0% 85.00%      0.29s  1.32%  runtime.markroot.func1
+         0     0% 85.00%      0.27s  1.23%  os.removefileat (inline)
+     0.01s 0.046% 85.04%      0.27s  1.23%  os.removefileat.func1 (inline)
+         0     0% 85.04%      0.27s  1.23%  runtime.mcall
+         0     0% 85.04%      0.26s  1.19%  os.rename.func1 (inline)
+         0     0% 85.04%      0.26s  1.19%  os.statNolog.func1 (inline)
+         0     0% 85.04%      0.26s  1.19%  syscall.Rename (inline)
+         0     0% 85.04%      0.26s  1.19%  syscall.Renameat
+         0     0% 85.04%      0.26s  1.19%  syscall.Stat (inline)
+         0     0% 85.04%      0.25s  1.14%  os.WriteFile
+         0     0% 85.04%      0.25s  1.14%  runtime.gopreempt_m (inline)
+         0     0% 85.04%      0.25s  1.14%  runtime.goschedImpl
+     0.01s 0.046% 85.09%      0.23s  1.05%  math/rand/v2.(*Rand).Uint64 (inline)
+     0.21s  0.96% 86.05%      0.22s  1.00%  math/rand/v2.(*PCG).Uint64
+         0     0% 86.05%      0.22s  1.00%  runtime.growslice
+     0.08s  0.36% 86.41%      0.22s  1.00%  runtime.scanObject
+         0     0% 86.41%      0.21s  0.96%  compress/flate.(*compressor).fillBlock
+     0.19s  0.87% 87.28%      0.21s  0.96%  compress/flate.(*huffmanEncoder).bitCounts
+     0.01s 0.046% 87.32%      0.19s  0.87%  sync.(*Pool).Get
+         0     0% 87.32%      0.18s  0.82%  compress/flate.(*fastGen).addBlock
+     0.18s  0.82% 88.14%      0.18s  0.82%  compress/flate.hashLen (inline)
+         0     0% 88.14%      0.18s  0.82%  runtime.(*mcache).allocLarge
+     0.02s 0.091% 88.24%      0.18s  0.82%  runtime.newobject
+         0     0% 88.24%      0.17s  0.78%  runtime.(*mheap).alloc
+         0     0% 88.24%      0.17s  0.78%  slices.SortFunc[go.shape.[]compress/flate.literalNode,go.shape.struct { compress/flate.literal uint16; compress/flate.freq uint16 }] (inline)
+         0     0% 88.24%      0.17s  0.78%  slices.pdqsortCmpFunc[go.shape.struct { compress/flate.literal uint16; compress/flate.freq uint16 }]
+         0     0% 88.24%      0.16s  0.73%  compress/flate.NewWriter (inline)
+     0.01s 0.046% 88.28%      0.16s  0.73%  runtime.(*mheap).alloc.func1
+         0     0% 88.28%      0.16s  0.73%  runtime.(*mheap).allocSpan
+         0     0% 88.28%      0.16s  0.73%  runtime.futexwakeup
+         0     0% 88.28%      0.16s  0.73%  runtime.gcAssistAlloc
+         0     0% 88.28%      0.16s  0.73%  runtime.scanstack
+         0     0% 88.28%      0.16s  0.73%  vaultline/internal/store.Open.func1
+         0     0% 88.28%      0.15s  0.68%  compress/flate.(*Writer).Reset
+         0     0% 88.28%      0.15s  0.68%  compress/flate.(*compressor).reset
+         0     0% 88.28%      0.15s  0.68%  os.(*File).Close (partial-inline)
+         0     0% 88.28%      0.15s  0.68%  os.(*file).close
+         0     0% 88.28%      0.15s  0.68%  os.Lstat
+         0     0% 88.28%      0.15s  0.68%  os.lstatNolog
+         0     0% 88.28%      0.15s  0.68%  os.lstatNolog.func1 (inline)
+         0     0% 88.28%      0.15s  0.68%  syscall.Lstat (inline)
+     0.01s 0.046% 88.33%      0.14s  0.64%  compress/flate.(*fastGen).reset
+         0     0% 88.33%      0.14s  0.64%  internal/poll.(*FD).Close
+         0     0% 88.33%      0.14s  0.64%  internal/poll.(*FD).decref
+         0     0% 88.33%      0.14s  0.64%  internal/poll.(*FD).destroy
+         0     0% 88.33%      0.14s  0.64%  os.newFile
+         0     0% 88.33%      0.14s  0.64%  runtime.futexsleep
+         0     0% 88.33%      0.14s  0.64%  runtime.preemptM (inline)
+         0     0% 88.33%      0.14s  0.64%  runtime.signalM
+         0     0% 88.33%      0.13s  0.59%  internal/poll.(*SysFile).destroy (inline)
+         0     0% 88.33%      0.13s  0.59%  runtime.asyncPreempt2.func1
+         0     0% 88.33%      0.13s  0.59%  runtime.gcMarkDone
+         0     0% 88.33%      0.13s  0.59%  runtime.morestack
+         0     0% 88.33%      0.13s  0.59%  runtime.newstack
+     0.01s 0.046% 88.37%      0.13s  0.59%  runtime.suspendG
+     0.13s  0.59% 88.96%      0.13s  0.59%  runtime.tgkill
+         0     0% 88.96%      0.13s  0.59%  runtime.unlock (inline)
+     0.02s 0.091% 89.06%      0.13s  0.59%  runtime.unlock2
+         0     0% 89.06%      0.13s  0.59%  runtime.unlockWithRank (inline)
+         0     0% 89.06%      0.13s  0.59%  syscall.Close
+     0.11s   0.5% 89.56%      0.12s  0.55%  compress/flate.loadLE64[go.shape.int] (inline)
+         0     0% 89.56%      0.12s  0.55%  runtime.gcAssistAlloc.func2
+         0     0% 89.56%      0.12s  0.55%  runtime.gcAssistAlloc1
+         0     0% 89.56%      0.12s  0.55%  runtime.gcDrainN
+         0     0% 89.56%      0.12s  0.55%  runtime.park_m
+     0.08s  0.36% 89.92%      0.12s  0.55%  runtime.tryDeferToSpanScan
+         0     0% 89.92%      0.11s   0.5%  bytes.(*Buffer).Write
+         0     0% 89.92%      0.11s   0.5%  compress/flate.(*compressor).writeStoredBlock
+         0     0% 89.92%      0.11s   0.5%  compress/flate.(*huffmanBitWriter).write (inline)
+         0     0% 89.92%      0.11s   0.5%  compress/flate.(*huffmanBitWriter).writeBytes
+         0     0% 89.92%      0.11s   0.5%  runtime.mallocgcSmallNoScanSlowPath
+     0.06s  0.27% 90.20%      0.11s   0.5%  runtime.scanblock
+     0.02s 0.091% 90.29%      0.11s   0.5%  runtime.unlock2Wake
+     0.08s  0.36% 90.65%      0.11s   0.5%  slices.partitionCmpFunc[go.shape.struct { compress/flate.literal uint16; compress/flate.freq uint16 }]

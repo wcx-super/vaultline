@@ -1,0 +1,11 @@
+?   	vaultline/cmd/vaultline	[no test files]
+?   	vaultline/cmd/vbench	[no test files]
+?   	vaultline/cmd/vdetect	[no test files]
+ok  	vaultline/internal/chunker	1.430s
+?   	vaultline/internal/dataset	[no test files]
+ok  	vaultline/internal/detect	1.017s
+ok  	vaultline/internal/engine	4.869s
+?   	vaultline/internal/snapshot	[no test files]
+ok  	vaultline/internal/store	1.024s
+ok  	vaultline/internal/syncx	1.050s
+?   	vaultline/scripts/attack	[no test files]
