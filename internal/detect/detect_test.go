@@ -281,27 +281,187 @@ func TestKnownGapDilutionByNormalEdits(t *testing.T) {
 	t.Logf("MISSED: %d suspicious files hidden among %d changes", len(r.Suspicious), r.Modified)
 }
 
-func TestKnownGapEncryptToUnlistedExtension(t *testing.T) {
-	// Ransomware that writes encrypted copies under a random extension and
-	// deletes the originals shows up as added+deleted, not modified, and the
-	// extension is not in the list, so no file is suspicious.
-	var cur []snapshot.File
-	for i := range 10 {
-		cur = append(cur, file(fmt.Sprintf("doc%d.txt.x7k2q", i), encEnt, fmt.Sprint(i)))
+// ---------- encrypt-to-new-file: three pairing layers ----------
+
+// sized returns n text docs with distinct sizes (10 KB, 11 KB, ...).
+func sized(n int) []snapshot.File {
+	out := docs(n, "v1")
+	for i := range out {
+		out[i].Size = int64(10_000 + 1_000*i)
 	}
-	r := analyze(manifest("p", docs(10, "v1")...), manifest("c", cur...))
-	if r.Alert {
-		t.Fatalf("gap closed? %s (update this test)", r.Summary)
-	}
-	t.Logf("MISSED: all 10 docs replaced by encrypted copies (%d added, %d deleted)", r.Added, r.Deleted)
+	return out
 }
 
-func TestKnownGapNoteHintFalsePositive(t *testing.T) {
-	// "ransom" is a substring hint, so a legitimate research paper alerts.
-	cur := append(docs(10, "v1"), file("papers/ransomware_survey_2026.pdf", 7.9, "pdf"))
-	r := analyze(manifest("p", docs(10, "v1")...), manifest("c", cur...))
-	if !r.Alert {
-		t.Fatalf("gap closed? no longer flagged (update this test)")
+// replaceAll deletes every doc and adds an encrypted copy named by name(i)
+// whose size is the original plus pad(i).
+func replaceAll(orig []snapshot.File, name func(int) string, pad func(int) int64) []snapshot.File {
+	var cur []snapshot.File
+	for i, d := range orig {
+		f := file(name(i), encEnt, fmt.Sprint("enc", i))
+		f.Size = d.Size + pad(i)
+		cur = append(cur, f)
 	}
-	t.Logf("FALSE POSITIVE: %s", r.Summary)
+	return cur
+}
+
+func TestLayer1NamePrefixPairing(t *testing.T) {
+	orig := sized(10)
+	cur := replaceAll(orig, func(i int) string { return orig[i].Path + ".x7k2q" },
+		func(i int) int64 { return int64(50_000 + i*7_919) }) // sizes unrelated: only the name can pair
+	r := analyze(manifest("p", orig...), manifest("c", cur...))
+	if !r.Alert || len(r.Suspicious) != 10 {
+		t.Fatalf("alert=%v suspicious=%d: %s", r.Alert, len(r.Suspicious), r.Summary)
+	}
+	if !strings.Contains(r.Suspicious[0].Reason, "replaces deleted doc0.txt") {
+		t.Errorf("reason = %q", r.Suspicious[0].Reason)
+	}
+}
+
+func TestLayer1NamePrefixWithIDMarker(t *testing.T) {
+	// Families like Phobos append "-id[...]" or "_[mail]" before the extension.
+	orig := sized(5)
+	cur := replaceAll(orig, func(i int) string { return orig[i].Path + "-id[8F3A].[help@evil].eking" },
+		func(i int) int64 { return 99_999 })
+	if r := analyze(manifest("p", orig...), manifest("c", cur...)); !r.Alert {
+		t.Fatalf("id-marker rename missed: %s", r.Summary)
+	}
+}
+
+func TestLayer2SizePairingWithRandomNames(t *testing.T) {
+	orig := sized(10)
+	cur := replaceAll(orig, func(i int) string { return fmt.Sprintf("a8f3k%d.bin", i) },
+		func(i int) int64 { return int64(i * 256) }) // 0..2304 bytes appended, within SizeSlack
+	r := analyze(manifest("p", orig...), manifest("c", cur...))
+	if !r.Alert || len(r.Suspicious) != 10 {
+		t.Fatalf("alert=%v suspicious=%d: %s", r.Alert, len(r.Suspicious), r.Summary)
+	}
+	if !strings.Contains(r.Suspicious[0].Reason, "same size as deleted") {
+		t.Errorf("reason = %q", r.Suspicious[0].Reason)
+	}
+}
+
+func TestLayer2SizeSlackBoundary(t *testing.T) {
+	for _, tc := range []struct {
+		pad  int64
+		pair bool
+	}{{0, true}, {4096, true}, {4097, false}, {-1, false}} {
+		orig := sized(1)
+		cur := replaceAll(orig, func(int) string { return "zz.bin" }, func(int) int64 { return tc.pad })
+		r := analyze(manifest("p", orig...), manifest("c", cur...))
+		if got := len(r.Suspicious) == 1; got != tc.pair {
+			t.Errorf("pad %d: paired=%v want %v", tc.pad, got, tc.pair)
+		}
+	}
+}
+
+func TestLayer3VolumeWithRandomNamesAndSizes(t *testing.T) {
+	orig := sized(10)
+	cur := replaceAll(orig, func(i int) string { return fmt.Sprintf("q%d.x9z", i) },
+		func(i int) int64 { return int64(20_000 + i*13_337) }) // padding defeats size pairing
+	r := analyze(manifest("p", orig...), manifest("c", cur...))
+	if len(r.Suspicious) != 0 {
+		t.Fatalf("expected no 1:1 pairs, got %v", r.Suspicious)
+	}
+	if !r.Alert || !strings.Contains(r.Summary, "10 low-entropy files deleted") {
+		t.Fatalf("volume rule missed: %s", r.Summary)
+	}
+}
+
+func TestLayer3NeedsEnoughOnBothSides(t *testing.T) {
+	// 4 docs swapped for 4 unfamiliar blobs: below MinSwap=5.
+	orig := sized(4)
+	cur := replaceAll(orig, func(i int) string { return fmt.Sprintf("q%d.x9z", i) },
+		func(i int) int64 { return int64(20_000 + i*13_337) })
+	if r := analyze(manifest("p", orig...), manifest("c", cur...)); r.Alert {
+		t.Fatalf("4 swaps flagged: %s", r.Summary)
+	}
+}
+
+// ---------- the new layers must not flag normal activity ----------
+
+func TestCleanupPlusDownloadsIsNotFlagged(t *testing.T) {
+	// Delete 10 old docs and download 10 photos of unrelated sizes. Photos
+	// use an extension the backup has seen before, so layer 3 ignores them.
+	orig := append(sized(10), func() snapshot.File {
+		f := file("old.jpg", photoEnt, "old")
+		f.Size = 1
+		return f
+	}())
+	cur := []snapshot.File{orig[10]}
+	for i := range 10 {
+		f := file(fmt.Sprintf("dl/IMG_%d.jpg", i), photoEnt, fmt.Sprint(i))
+		f.Size = int64(3_000_000 + i)
+		cur = append(cur, f)
+	}
+	if r := analyze(manifest("p", orig...), manifest("c", cur...)); r.Alert {
+		t.Fatalf("cleanup + downloads flagged: %s", r.Summary)
+	}
+}
+
+func TestRenamedPhotoIsNotFlagged(t *testing.T) {
+	// The deleted original was already high-entropy, so it is not a "document
+	// that became encrypted" even though name and size both match.
+	var p, c []snapshot.File
+	for i := range 5 {
+		f := file(fmt.Sprintf("pic%d.jpg", i), photoEnt, fmt.Sprint(i))
+		f.Size = 1000
+		p = append(p, f)
+		g := file(fmt.Sprintf("pic%d.jpg.bak", i), photoEnt, fmt.Sprint(i))
+		g.Size = 1000
+		c = append(c, g)
+	}
+	if r := analyze(manifest("p", p...), manifest("c", c...)); r.Alert || len(r.Suspicious) != 0 {
+		t.Fatalf("renamed photos flagged: %s %v", r.Summary, r.Suspicious)
+	}
+}
+
+func TestEachDeletedFilePairsOnlyOnce(t *testing.T) {
+	// One deleted doc, five same-size encrypted blobs: only one can pair.
+	orig := sized(1)
+	var cur []snapshot.File
+	for i := range 5 {
+		f := file(fmt.Sprintf("b%d.bin", i), encEnt, fmt.Sprint(i))
+		f.Size = orig[0].Size
+		cur = append(cur, f)
+	}
+	r := analyze(manifest("p", orig...), manifest("c", cur...))
+	if len(r.Suspicious) != 1 {
+		t.Fatalf("want 1 pair, got %d: %v", len(r.Suspicious), r.Suspicious)
+	}
+}
+
+// ---------- ransom note: name + format + size ----------
+
+func TestRansomNoteRecognition(t *testing.T) {
+	cases := []struct {
+		path string
+		size int64
+		note bool
+	}{
+		// real note names
+		{"README_DECRYPT.txt", 300, true},
+		{"dept/Restore-My-Files.txt", 2_000, true}, // LockBit
+		{"HOW TO DECRYPT FILES.hta", 9_000, true},  // spaces
+		{"RyukReadMe.html", 4_000, true},
+		{"@Please_Read_Me@.txt", 1_000, true}, // WannaCry
+		{"decrypt_info.url", 200, true},
+		{"README_DECRYPT.txt", 64 << 10, true}, // exactly at the size limit
+		// legitimate files that used to be (or could be) flagged
+		{"papers/ransomware_survey_2026.pdf", 2_000_000, false},
+		{"ransom_case_notes.txt", 3_000, false}, // generic word is no longer a hint
+		{"docs/restore_files_guide.docx", 40_000, false},
+		{"README_DECRYPT.pdf", 300, false},        // wrong format
+		{"README_DECRYPT.txt", 64<<10 + 1, false}, // too big for a note
+		{"how_to_recover_deleted_photos.txt", 500_000, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.path, func(t *testing.T) {
+			f := file(tc.path, textEnt, "x")
+			f.Size = tc.size
+			r := analyze(manifest("p", docs(3, "v1")...), manifest("c", append(docs(3, "v1"), f)...))
+			if r.Alert != tc.note {
+				t.Fatalf("alert=%v want %v: %s", r.Alert, tc.note, r.Summary)
+			}
+		})
+	}
 }

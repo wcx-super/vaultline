@@ -418,3 +418,73 @@ func TestKnownGapPartialEncryption(t *testing.T) {
 		})
 	}
 }
+
+// encryptToRandomName simulates ransomware that writes an encrypted copy of
+// every .txt file under a random name with an unfamiliar extension, appends
+// `pad` random bytes (pad < 0 means a random length up to 64 KiB), and
+// deletes the original.
+func encryptToRandomName(t *testing.T, dir string, pad int) int {
+	t.Helper()
+	var paths []string
+	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && d.Type().IsRegular() && filepath.Ext(p) == ".txt" {
+			paths = append(paths, p)
+		}
+		return nil
+	})
+	for i, p := range paths {
+		data, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		key, iv := make([]byte, 32), make([]byte, aes.BlockSize)
+		rand.Read(key)
+		rand.Read(iv)
+		block, _ := aes.NewCipher(key)
+		cipher.NewCTR(block, iv).XORKeyStream(data, data)
+		n := pad
+		if n < 0 {
+			n = 8192 + i*4099%57344 // varied lengths, always > SizeSlack
+		}
+		junk := make([]byte, n)
+		rand.Read(junk)
+		data = append(data, junk...)
+		name := filepath.Join(filepath.Dir(p), fmt.Sprintf("%08x.x9z", i*2654435761))
+		if err := os.WriteFile(name, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		os.Remove(p)
+	}
+	return len(paths)
+}
+
+func TestEncryptToRandomNameIsDetected(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		pad  int
+		want string // substring expected in the report
+	}{
+		{"same size (layer 2)", 0, "look newly encrypted"},
+		{"small footer (layer 2)", 512, "look newly encrypted"},
+		{"random padding (layer 3)", -1, "low-entropy files deleted"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			repo, src := setup(t, 30, 3<<20)
+			ctx := context.Background()
+			parent, err := repo.Backup(ctx, src, opts())
+			if err != nil {
+				t.Fatal(err)
+			}
+			n := encryptToRandomName(t, src, tc.pad)
+			cur, err := repo.Backup(ctx, src, opts())
+			if err != nil {
+				t.Fatal(err)
+			}
+			r := detect.Analyze(parent, cur, detect.DefaultConfig)
+			t.Logf("%d docs replaced: alert=%v %s", n, r.Alert, r.Summary)
+			if !r.Alert || !strings.Contains(r.Summary, tc.want) {
+				t.Fatalf("want alert containing %q, got alert=%v %q", tc.want, r.Alert, r.Summary)
+			}
+		})
+	}
+}
