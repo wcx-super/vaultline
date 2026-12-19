@@ -8,19 +8,9 @@ vaultline backs up a directory tree into a content-addressed repository. Each sn
 
 Standard library only, no dependencies. All tests pass under `-race`.
 
-```
-$ ./scripts/demo.sh
-== 3. ransomware encrypts 70% of files, renames them, drops a note
-  !! RANSOMWARE ALERT: ransom note detected (1 file(s)); 140 files look encrypted
-== 4. find the last clean recovery point
-  [ok   ] 20261219T032317.162Z-2c31c1  clean: 0 modified, 200 added, 0 deleted
-  [ok   ] 20261219T032317.225Z-e7f7af  clean: 1 modified, 0 added, 0 deleted
-  [ALERT] 20261219T032317.278Z-7fc6e0  ransom note detected (1 file(s)); 140 files look encrypted
-  => last clean recovery point: 20261219T032317.225Z-e7f7af
-== 5. scrub the repository, then restore the clean snapshot
-checked 1093 chunks across 3 snapshots: 1093 ok, 0 missing, 0 corrupt
-restored 200 files (40.0 MiB) in 0.05s, all hashes verified
-```
+![vaultline demo: back up, get hit by ransomware, detect it, restore the last clean snapshot](docs/demo.gif)
+
+*Recorded on Linux from a real run of `scripts/demo.sh`-style commands: back up 200 files, edit one, let simulated ransomware encrypt 70% of them, then `scan` finds the attack and `restore` brings back the clean version, including the edit made just before the attack.*
 
 ## Highlights
 
