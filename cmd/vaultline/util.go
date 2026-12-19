@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 
+	"vaultline/internal/detect"
 	"vaultline/internal/engine"
 	"vaultline/internal/snapshot"
 )
@@ -20,15 +21,26 @@ func human(n int64) string {
 	return fmt.Sprintf("%.1f %ciB", float64(n)/float64(div), "KMGTPE"[exp])
 }
 
-func parentOf(r *engine.Repo, id string) *snapshot.Manifest {
-	if id == "" {
-		return nil
-	}
-	m, err := r.Snapshots.Load(id)
+// latestReport runs detect.Scan over every snapshot of m's source and
+// returns the report for m (the newest one).
+func latestReport(r *engine.Repo, m *snapshot.Manifest) (detect.Report, error) {
+	all, err := r.Snapshots.List()
 	if err != nil {
-		return nil
+		return detect.Report{}, err
 	}
-	return m
+	var chain []*snapshot.Manifest
+	for _, s := range all {
+		if s.Source == m.Source {
+			chain = append(chain, s)
+		}
+	}
+	reports, _ := detect.Scan(chain, detect.DefaultConfig)
+	for _, rep := range reports {
+		if rep.Snapshot == m.ID {
+			return rep, nil
+		}
+	}
+	return detect.Report{}, fmt.Errorf("snapshot %s not found after backup", m.ID)
 }
 
 func snapsAt(all []*snapshot.Manifest, idx []int) []*snapshot.Manifest {

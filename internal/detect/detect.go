@@ -30,12 +30,18 @@ type Config struct {
 	// copy appears under another name.
 	SizeSlack int64 // an encrypted copy may be up to this many bytes larger (appended key/footer)
 	MinSwap   int   // unpaired low-entropy deletions AND unfamiliar high-entropy additions needed to alert
+
+	// Slow attacks: a few files per backup, each backup below MinSuspicious.
+	// Scan sums suspicious files over the last Window backups.
+	Window        int // number of consecutive backups to sum over (0 disables)
+	MinCumulative int // suspicious files within the window needed to alert
 }
 
 // DefaultConfig is tuned to be conservative.
 var DefaultConfig = Config{
 	HighEntropy: 7.5, BaselineMax: 7.0, MinSuspicious: 3, MinChangedRatio: 0.5,
 	SizeSlack: 4096, MinSwap: 5,
+	Window: 7, MinCumulative: 5,
 }
 
 var ransomExt = map[string]bool{
@@ -53,6 +59,8 @@ var noteHints = []string{"readme_decrypt", "how_to_decrypt", "how_to_recover", "
 
 // noteExt are the formats ransom notes are dropped in.
 var noteExt = map[string]bool{".txt": true, ".html": true, ".htm": true, ".hta": true, ".rtf": true, ".url": true}
+
+const noteReason = "ransom note file name"
 
 // noteMaxSize: real notes are a few KB of text. A large file with a
 // note-like name is a document, not a note.
@@ -124,7 +132,7 @@ func Analyze(parent, cur *snapshot.Manifest, cfg Config) Report {
 		f := &cur.Files[i]
 		seen[f.Path] = true
 		if isRansomNote(f) {
-			rep.Suspicious = append(rep.Suspicious, Finding{f.Path, "ransom note file name"})
+			rep.Suspicious = append(rep.Suspicious, Finding{f.Path, noteReason})
 			notes++
 		}
 		p, existed := base[f.Path]
@@ -245,23 +253,79 @@ func Analyze(parent, cur *snapshot.Manifest, cfg Config) Report {
 	return rep
 }
 
+// hits counts the suspicious files in r that are not ransom notes.
+func hits(r Report) int {
+	n := 0
+	for _, f := range r.Suspicious {
+		if f.Reason != noteReason {
+			n++
+		}
+	}
+	return n
+}
+
 // Scan analyses a chronological list of snapshots of one source and returns
-// every report plus the ID of the last snapshot taken before the first alert
-// (the recommended recovery point). lastClean is "" if the first snapshot is
-// already suspicious, and equals the newest snapshot if nothing was flagged.
+// every report plus the ID of the recommended recovery point.
+//
+// Each snapshot is first compared with the one before it (Analyze). On top
+// of that, Scan sums suspicious files over the last cfg.Window snapshots, so
+// an attacker that encrypts only one or two files per backup, and therefore
+// never trips a single-snapshot alert, is still flagged once the total
+// reaches cfg.MinCumulative.
+//
+// When an alert fires, earlier snapshots in the window that already had
+// suspicious files are treated as the start of the same attack: they are
+// marked as alerts too and the recovery point moves to before them.
+//
+// lastClean is "" if the very first snapshot is already infected, and the
+// newest snapshot if nothing was flagged.
 func Scan(snaps []*snapshot.Manifest, cfg Config) (reports []Report, lastClean string) {
 	var prev *snapshot.Manifest
-	flagged := false
-	for _, s := range snaps {
+	firstBad := -1
+	n := make([]int, len(snaps)) // suspicious files per snapshot
+	for i, s := range snaps {
 		r := Analyze(prev, s, cfg)
+		n[i] = hits(r)
+		lo := 0
+		if cfg.Window > 0 {
+			lo = max(0, i-cfg.Window+1)
+		}
+		sum := 0
+		for k := lo; k <= i; k++ {
+			sum += n[k]
+		}
+		if !r.Alert && cfg.Window > 0 && sum >= cfg.MinCumulative {
+			r.Alert = true
+			r.Summary = fmt.Sprintf("slow attack: %d files newly encrypted across the last %d backups",
+				sum, i-lo+1)
+		}
 		reports = append(reports, r)
 		if r.Alert {
-			flagged = true
-		}
-		if !flagged {
-			lastClean = s.ID
+			start := i
+			for k := lo; k < i && cfg.Window > 0; k++ {
+				if n[k] > 0 {
+					start = k
+					break
+				}
+			}
+			for k := start; k < i; k++ {
+				if n[k] > 0 && !reports[k].Alert {
+					reports[k].Alert = true
+					reports[k].Summary = fmt.Sprintf("%d file(s) look newly encrypted: early stage of the attack flagged at %s",
+						n[k], s.ID)
+				}
+			}
+			if firstBad < 0 || start < firstBad {
+				firstBad = start
+			}
 		}
 		prev = s
+	}
+	switch {
+	case firstBad < 0 && len(snaps) > 0:
+		lastClean = snaps[len(snaps)-1].ID
+	case firstBad > 0:
+		lastClean = snaps[firstBad-1].ID
 	}
 	return reports, lastClean
 }

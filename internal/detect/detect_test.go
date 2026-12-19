@@ -246,24 +246,97 @@ func TestScan(t *testing.T) {
 // they wrongly flag). They assert today's behaviour so the suite stays green;
 // when the detector is improved, flip the assertion.
 
-func TestKnownGapSlowAttackBelowMinSuspicious(t *testing.T) {
-	// Encrypting 2 files per backup never reaches MinSuspicious=3, so an
-	// attacker that goes slowly over many days is never flagged.
+// ---------- slow attacks: cumulative window in Scan ----------
+
+// chain builds snapshots s0..sN of 20 docs. perDay[d] docs are encrypted
+// between s(d) and s(d+1), continuing where the previous day stopped.
+func chain(perDay ...int) []*snapshot.Manifest {
 	snaps := []*snapshot.Manifest{manifest("s0", docs(20, "v1")...)}
-	for day := 1; day <= 5; day++ {
+	next := 0
+	for d, k := range perDay {
 		cur := append([]snapshot.File(nil), snaps[len(snaps)-1].Files...)
-		for _, i := range []int{2*day - 2, 2*day - 1} {
-			cur[i].Entropy, cur[i].SHA256 = encEnt, fmt.Sprintf("enc%d", i)
+		for range k {
+			cur[next].Entropy, cur[next].SHA256 = encEnt, fmt.Sprintf("enc%d", next)
+			next++
 		}
-		snaps = append(snaps, manifest(fmt.Sprintf("s%d", day), cur...))
+		snaps = append(snaps, manifest(fmt.Sprintf("s%d", d+1), cur...))
 	}
-	reports, last := Scan(snaps, DefaultConfig)
+	return snaps
+}
+
+func alerts(reports []Report) string {
+	var b strings.Builder
 	for _, r := range reports {
 		if r.Alert {
-			t.Fatalf("gap closed? %s flagged: %s (update this test)", r.Snapshot, r.Summary)
+			b.WriteString("A")
+		} else {
+			b.WriteString(".")
 		}
 	}
-	t.Logf("MISSED: 10 of 20 files encrypted over 5 backups; recovery point reported as %s (infected)", last)
+	return b.String()
+}
+
+func TestSlowAttackIsCaughtCumulatively(t *testing.T) {
+	// 2 files per backup: no single backup reaches MinSuspicious=3.
+	reports, last := Scan(chain(2, 2, 2, 2, 2), DefaultConfig)
+	for _, r := range reports {
+		t.Logf("%s alert=%v %s", r.Snapshot, r.Alert, r.Summary)
+	}
+	// s3 crosses 5 (2+2+2); s1 and s2 are its early stage; s4, s5 keep adding.
+	if got := alerts(reports); got != ".AAAAA" {
+		t.Fatalf("alerts = %s, want .AAAAA", got)
+	}
+	if !strings.Contains(reports[3].Summary, "slow attack: 6 files") {
+		t.Errorf("s3 summary = %q", reports[3].Summary)
+	}
+	if !strings.Contains(reports[1].Summary, "early stage of the attack flagged at s3") {
+		t.Errorf("s1 summary = %q", reports[1].Summary)
+	}
+	if last != "s0" {
+		t.Fatalf("recovery point = %q, want s0 (before the first encrypted file)", last)
+	}
+}
+
+func TestOneFilePerBackupIsCaughtWithinTheWindow(t *testing.T) {
+	reports, last := Scan(chain(1, 1, 1, 1, 1, 1), DefaultConfig)
+	if got := alerts(reports); got != ".AAAAAA" {
+		t.Fatalf("alerts = %s", got)
+	}
+	if last != "s0" {
+		t.Fatalf("recovery point = %q", last)
+	}
+}
+
+func TestSporadicSingleFilesOutsideTheWindowAreNotFlagged(t *testing.T) {
+	// One file every 3 backups: at most 3 within any 7-backup window.
+	reports, last := Scan(chain(1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1), DefaultConfig)
+	if got := alerts(reports); strings.Contains(got, "A") {
+		t.Fatalf("alerts = %s", got)
+	}
+	if last != reports[len(reports)-1].Snapshot {
+		t.Fatalf("recovery point = %q, want newest", last)
+	}
+}
+
+func TestBigAttackPullsRecoveryPointBeforeItsPrecursor(t *testing.T) {
+	// 1 file, then a normal alert of 10 files: the single file a day earlier
+	// is the same attack starting, so recover from before it.
+	reports, last := Scan(chain(0, 1, 10), DefaultConfig)
+	if got := alerts(reports); got != "..AA" {
+		t.Fatalf("alerts = %s", got)
+	}
+	if last != "s1" {
+		t.Fatalf("recovery point = %q, want s1", last)
+	}
+}
+
+func TestWindowZeroDisablesCumulative(t *testing.T) {
+	cfg := DefaultConfig
+	cfg.Window = 0
+	reports, _ := Scan(chain(2, 2, 2, 2, 2), cfg)
+	if got := alerts(reports); strings.Contains(got, "A") {
+		t.Fatalf("alerts = %s", got)
+	}
 }
 
 func TestKnownGapDilutionByNormalEdits(t *testing.T) {

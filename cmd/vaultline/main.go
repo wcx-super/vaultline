@@ -88,7 +88,12 @@ func run(ctx context.Context, cmd string, args []string) error {
 			fmt.Printf("  dedup+compress %.1fx on data read\n", float64(s.BytesScanned)/float64(max(s.NewDiskBytes, 1)))
 		}
 		fmt.Printf("  time          %.2fs (%s/s)\n", s.Seconds, human(int64(float64(s.BytesScanned)/max(s.Seconds, 1e-9))))
-		rep := detect.Analyze(parentOf(repo, m.Parent), m, detect.DefaultConfig)
+		// Scan the whole chain for this source, not just the last pair, so
+		// slow attacks (a few files per backup) are reported right away.
+		rep, err := latestReport(repo, m)
+		if err != nil {
+			return err
+		}
 		if rep.Alert {
 			fmt.Printf("\n  !! RANSOMWARE ALERT: %s\n  !! run `vaultline scan -repo %s` to find the last clean snapshot\n", rep.Summary, *repoDir)
 		}
